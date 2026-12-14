@@ -26,12 +26,27 @@ internal static class Program
         var temp = Directory.CreateTempSubdirectory("FloatRead-Render");
         try
         {
-            var app = new App();
-            app.InitializeComponent();
+            // WPF queues Startup even without Application.Run(). Never construct
+            // FloatRead.App.App here. Its startup handler opens the real reader.
+            var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            bool startupObserved = false;
+            app.Startup += (_, _) => startupObserved = true;
+            app.Resources = new ResourceDictionary
+            {
+                Source = new Uri("/FloatRead;component/ReaderStyles.xaml", UriKind.Relative)
+            };
             SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
+            app.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+            Require(startupObserved && app.Windows.Count == 0, "Unexpected application startup");
             var task = Check(args.FirstOrDefault() ?? "artifacts/render", temp.FullName);
             while (!task.IsCompleted) app.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
             task.GetAwaiter().GetResult();
+            app.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+            var windows = app.Windows.Cast<Window>().ToArray();
+            Require(windows.Length == 2 && windows.All(w =>
+                !w.IsVisible && !w.IsActive && new WindowInteropHelper(w).Handle == 0),
+                "Unexpected window in the rendering process");
+            Console.WriteLine("PASS: isolated startup, only two detached views, no window handles.");
             return 0;
         }
         catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
@@ -132,6 +147,6 @@ internal static class Program
             Draw(root, 528, 384);
         }
         Console.WriteLine($"100 offscreen scrolls with WPF rendering: {sw.ElapsedMilliseconds} ms");
-        Console.WriteLine("PASS: detached WPF reader, settings, alpha, progress, large book. No window handles.");
+        Console.WriteLine("PASS: detached WPF reader, settings, alpha, progress, large book.");
     }
 }

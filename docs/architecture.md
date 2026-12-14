@@ -37,6 +37,14 @@ node tests/screenshots.mjs
 ./scripts/package.ps1
 ```
 
+### Windows x64 发行包
+
+`scripts/package.ps1` 将每个版本的文件放入 `artifacts/release/<版本号>/`，同时生成 SHA-256 清单。
+
+- Lite 使用系统的 .NET 10 Desktop Runtime。单文件包含应用和第三方依赖，体积超过 2 MiB 时打包失败。
+- Standalone 自带运行时，启用 .NET 单文件压缩，附加语言资源仅保留简体中文。保留 WPF 和动态绑定使用的程序集，不做代码裁剪。独立版超过 85 MiB 时打包失败。
+- Portable 复用 Standalone 可执行文件，附带 `portable.flag`、许可证、使用说明和相关截图及更新说明。保留本机版与便携版原有的数据目录规则。
+
 版本在 `Directory.Build.props` 中维护。GitHub Actions 在 main 推送和拉取请求时验证，发布标签须匹配版本并包含 `docs/releases/v版本号.md`。推送对应的版本标签会触发打包与 Release 创建，发布现有 Release 也可触发附件更新。
 
 [测试记录与截图生成方法 / Testing and screenshots](testing.md)

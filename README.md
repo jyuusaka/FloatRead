@@ -4,7 +4,7 @@
 
 FloatRead is a floating Windows reader for local TXT and DRM-free EPUB books. Tap a letter, number or punctuation key to scroll. Double-click the text for a text-only view. The interface is in Simplified Chinese.
 
-[下载 / Download](https://github.com/jyuusaka/FloatRead/releases/latest) · [更新说明 / Release notes](docs/releases/v1.0.0.md) · [English guide](#english-guide)
+[下载 / Download](https://github.com/jyuusaka/FloatRead/releases/latest) · [更新说明 / Release notes](docs/releases/v1.0.1.md) · [English guide](#english-guide)
 
 ## 界面 / Screenshots
 
@@ -16,12 +16,15 @@ FloatRead is a floating Windows reader for local TXT and DRM-free EPUB books. Ta
 
 ## 下载与安装
 
-支持 Windows 10 和 11 的 64 位版本，无需另装 .NET。请在[下载页](https://github.com/jyuusaka/FloatRead/releases/latest)选择一个版本。
+支持 Windows 10 和 11 x64。已安装 **.NET 10 桌面运行时（x64）** 的电脑推荐轻量版，下载不到 1 MB。不确定是否安装时，选独立版即可。[前往下载页](https://github.com/jyuusaka/FloatRead/releases/latest)
 
 | 版本 | 使用方式 | 设置和阅读记录的位置 |
 | --- | --- | --- |
-| 独立版 EXE | 下载后直接运行 | `%LOCALAPPDATA%\FloatRead` |
-| 便携版 ZIP | 解压到可写目录，保留 `portable.flag`，运行 `FloatRead.exe` | 程序旁的 `Data` 文件夹 |
+| 轻量版 `lite.exe` | 需要 .NET 10 桌面运行时（x64） | `%LOCALAPPDATA%\FloatRead` |
+| 独立版 `standalone.exe` | 自带运行时，下载后直接运行 | `%LOCALAPPDATA%\FloatRead` |
+| 便携版 `portable.zip` | 自带运行时，解压到可写目录，保留 `portable.flag`，运行 `FloatRead.exe` | 程序旁的 `Data` 文件夹 |
+
+轻量版和独立版功能相同，可以直接切换，设置和阅读进度会保留。升级便携版时，请保留原来的 `Data` 文件夹。
 
 ## 开始阅读
 
@@ -55,10 +58,11 @@ FloatRead is a floating Windows reader for local TXT and DRM-free EPUB books. Ta
 
 ### Install
 
-[Download FloatRead](https://github.com/jyuusaka/FloatRead/releases/latest) for Windows 10 or 11 x64. No separate .NET installation is required.
+[Download FloatRead](https://github.com/jyuusaka/FloatRead/releases/latest) for Windows 10 or 11 x64. Choose Lite if you already have the **.NET 10 Desktop Runtime (x64)**. If unsure, choose Standalone.
 
-- **Standalone EXE** — Run the downloaded file. Settings and reading history are saved in `%LOCALAPPDATA%\FloatRead`.
-- **Portable ZIP** — Extract the archive to a writable folder. Keep `portable.flag` beside `FloatRead.exe` and run the EXE. Settings and history are saved in the adjacent `Data` folder.
+- **Lite EXE** — Under 1 MB. Uses the installed .NET 10 Desktop Runtime (x64).
+- **Standalone EXE** — Includes the runtime. Lite and Standalone have the same features and share settings and reading progress in `%LOCALAPPDATA%\FloatRead`.
+- **Portable ZIP** — Includes the runtime. Extract to a writable folder and keep `portable.flag` beside `FloatRead.exe`. Preserve the adjacent `Data` folder when upgrading.
 
 ### Read and customize
 

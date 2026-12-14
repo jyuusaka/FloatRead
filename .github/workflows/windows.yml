@@ -25,11 +25,12 @@ jobs:
       - name: Detached WPF rendering
         run: dotnet run --project tests/FloatRead.Rendering -c Release --no-build
       - name: Package Windows x64
+        id: package
         run: ./scripts/package.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: FloatRead-win-x64
-          path: artifacts/release/*
+          path: ${{ steps.package.outputs.directory }}/*
           if-no-files-found: error
 
   release:
