@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>FloatRead</AssemblyName>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <ApplicationIcon>Assets\FloatRead.ico</ApplicationIcon>
+    <Product>浮阅 FloatRead</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\FloatRead.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FloatRead.Core\FloatRead.Core.csproj" />
+    <ProjectReference Include="..\FloatRead.Infrastructure\FloatRead.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>
