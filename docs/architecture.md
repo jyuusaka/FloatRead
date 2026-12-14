@@ -13,3 +13,37 @@
 - EPUB 用 ZipArchive 从归档内读取 OPF 与 spine，XML 禁用外部解析，HtmlAgilityPack 提取纯文字，不执行脚本、不向外发请求。单个条目限制 32 MiB，累计读取上限 256 MiB。
 - 建立段落和长段落分块的字符索引。分页引擎按 Unicode 文本元素测量，缓存至多 256 个块的行起点。WPF 限制绘制范围和字符缓存，滚动时仅请求可见行。按文本位置加顶行像素偏移恢复，改变宽度或字体时尽量保留原文锚点。
 - 设置变更和滚动在 650 ms 定时窗口内合并写入，换书、隐藏与退出时立即写入。JSON 使用临时文件后替换，解析失败的配置备份到 .bak。SQLite 通过 Microsoft.Data.Sqlite.Core 和系统 winsqlite3 使用参数化语句，按书籍路径维护一条最新状态。最近阅读展示前 100 条，旧书进度仍可按路径恢复。
+
+## 架构与编译 / Architecture and build
+
+| 目录 | 职责 / Responsibility |
+| --- | --- |
+| `src/FloatRead.App` | WPF、MVVM、视口绘制、托盘与原生热键 / WPF views, view model, viewport, tray, RegisterHotKey |
+| `src/FloatRead.Core` | 按键策略、章节索引、虚拟排版 / Input policy, chapter lookup and viewport layout |
+| `src/FloatRead.Infrastructure` | TXT、ZIP/XML/HTML 解析、JSON 与 SQLite / Book import and local persistence |
+| `src/FloatRead.Models` | 书籍、阅读位置与可绑定偏好 / Book, position and observable preferences |
+| `tests` | xUnit 单元与存储测试、无窗口渲染验证 / Unit, storage and detached rendering checks |
+
+在 Windows x64 使用 .NET 10 SDK 或兼容版本。截图脚本另外需要 Node.js 22+ 和 Edge。
+
+Use Windows x64 and .NET SDK 10 or a compatible newer SDK. Only the screenshot script requires Node.js 22+ and Edge.
+
+```powershell
+dotnet restore FloatRead.sln
+dotnet build FloatRead.sln -c Release --no-restore
+dotnet test FloatRead.sln -c Release --no-build
+dotnet run --project tests/FloatRead.Rendering -c Release --no-build
+node tests/screenshots.mjs
+./scripts/package.ps1
+```
+
+版本在 `Directory.Build.props` 中维护。GitHub Actions 在 main 推送和拉取请求时验证，发布标签须匹配版本并包含 `docs/releases/v版本号.md`。推送对应的版本标签会触发打包与 Release 创建，发布现有 Release 也可触发附件更新。
+
+[测试记录与截图生成方法 / Testing and screenshots](testing.md)
+
+## 开发计划 / Roadmap
+
+- 手动切换 TXT 编码 / Manual TXT encoding selection
+- 书签与全文搜索 / Bookmarks and full-text search
+- EPUB 多级目录和更细的章节定位 / Nested EPUB navigation and anchors
+- 超大文件按需解码 / On-demand decoding for very large books

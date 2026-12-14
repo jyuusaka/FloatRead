@@ -1,10 +1,10 @@
 # 浮阅 · FloatRead
 
-Windows 桌面悬浮小说阅读器，支持 TXT 和无 DRM 的文字型 EPUB。双击正文可以收起界面，只留下文字。阅读、设置和历史记录都保留在本机。
+浮阅是一款 Windows 桌面悬浮小说阅读器，支持本地 TXT 和无加密的文字型 EPUB。点击正文，轻敲字母、数字或符号就能向下阅读。双击正文可隐藏工具栏和背景，只留下文字。
 
-A floating Windows reader for local TXT and DRM-free, text-based EPUB books. Double-click the page for a text-only view. Books, settings and progress stay on your computer. The interface is in Simplified Chinese.
+FloatRead is a floating Windows reader for local TXT and DRM-free EPUB books. Tap a letter, number or punctuation key to scroll. Double-click the text for a text-only view. The interface is in Simplified Chinese.
 
-[English guide](#english-guide) · [更新说明 / Release notes](docs/releases/v1.0.0.md) · [实现决策 / Design](docs/architecture.md) · [验证记录 / Test report](docs/testing.md)
+[下载 / Download](https://github.com/jyuusaka/FloatRead/releases/latest) · [更新说明 / Release notes](docs/releases/v1.0.0.md) · [English guide](#english-guide)
 
 ## 界面 / Screenshots
 
@@ -14,82 +14,71 @@ A floating Windows reader for local TXT and DRM-free, text-based EPUB books. Dou
 
 ![文字与背景设置 / Typography and colors](docs/images/settings.png)
 
-真实 WPF 控件离屏渲染后由无头 Edge 通过 CDP 截图。纯文字图下方的浅绿色来自预览底板。设置图仅显示客户区。
+## 下载与安装
 
-Detached WPF controls captured via CDP in headless Edge. The text-only preview sits on a pale green backdrop. The settings image shows the client area.
+支持 Windows 10 和 11 的 64 位版本，无需另装 .NET。请在[下载页](https://github.com/jyuusaka/FloatRead/releases/latest)选择一个版本。
 
-## 安装与使用
-
-需要 Windows 10 或 11 x64。两种发行包均自带 .NET 10。下载后可执行 `Get-FileHash 文件名 -Algorithm SHA256`，与同版本的 `SHA256SUMS.txt` 对照。
-
-| v1.0.0 文件 | 使用方式 | 设置和书籍记录 |
+| 版本 | 使用方式 | 设置和阅读记录的位置 |
 | --- | --- | --- |
-| `FloatRead-1.0.0-win-x64.exe` | 直接运行 | `%LOCALAPPDATA%\FloatRead` |
-| `FloatRead-1.0.0-win-x64-portable.zip` | 解压至可写目录，保留 `portable.flag`，运行 `FloatRead.exe` | 程序旁的 `Data` |
+| 独立版 EXE | 下载后直接运行 | `%LOCALAPPDATA%\FloatRead` |
+| 便携版 ZIP | 解压到可写目录，保留 `portable.flag`，运行 `FloatRead.exe` | 程序旁的 `Data` 文件夹 |
 
-1. 拖入小说，点击工具栏的打开按钮，或将文件路径作为第一个命令行参数。支持 UTF-8、带 BOM 的 Unicode 文本、常见无 BOM 的 UTF-16 以及 GB18030。
-2. 点击正文获得键盘焦点。滚轮可前后阅读。底部滑块可以跳到全书的大致位置。通过目录选择章节，或在最近阅读中换书。
-3. 拖动正文或标题栏移动窗口，拖动普通模式的边缘调整大小。齿轮打开设置，字体、字号、字重、行距、字距、文字颜色与背景颜色实时生效。两项不透明度互相独立。
-4. 默认置顶，关闭时隐藏到托盘。右键托盘图标可以切换模式、打开书籍、修改设置或彻底退出。重启自动打开最近一本仍存在的书。
+## 开始阅读
+
+1. **打开小说**　将 TXT 或 EPUB 拖入窗口，或点击工具栏的打开按钮。下次启动时，浮阅会自动打开最近一本仍在原位置的书。
+2. **翻读和跳转**　点击正文后按键下滚，或用滚轮前后阅读。拖动底部滑块跳转进度，点击目录选择章节，点击时钟切换最近读过的书。
+3. **调整窗口**　拖动正文或标题栏移动窗口。在普通模式下，拖动窗口边缘调整大小。
+4. **调整排版**　点击齿轮，可实时调整字体、字号、字重、行距、字距和颜色。文字与背景的不透明度可分别设置。
+5. **退出浮阅**　窗口默认置顶，关闭后会隐藏到系统托盘。右键托盘图标，选择「退出浮阅」即可完全退出。
+
+## 快捷键
 
 | 操作 | 默认行为 |
 | --- | --- |
-| A–Z、0–9、小键盘、普通符号 | 正文获得焦点时每次下滚 40 个 WPF 逻辑像素。按住跟随系统重复频率 |
-| 空格 | 同上，可关闭 |
-| Ctrl / Alt / Shift / Win 或含修饰键的普通组合 | 不触发正文滚动 |
-| Ctrl + Alt + H | 全局隐藏或恢复，注册冲突会提示 |
-| 双击正文 | 普通模式与纯文字模式切换 |
-| 双击托盘图标 | 显示或隐藏 |
+| 字母、数字、小键盘或普通符号 | 每次向下滚动 40 像素，按住可连续滚动 |
+| 空格 | 向下滚动，可在设置中关闭 |
+| Ctrl + Alt + H | 在任何应用中隐藏或恢复浮阅 |
+| 双击正文 | 切换普通模式和纯文字模式 |
+| 双击托盘图标 | 显示或隐藏窗口 |
 
-「按键与窗口」允许设置 1–600 的滚动距离。点击快捷键框，按 Ctrl、Alt 或 Win 配合字母、数字或功能键，可附加 Shift。若组合已被占用，保留原快捷键。设置窗口和其他程序中的普通输入不会触发正文滚动。
+普通按键仅在正文获得焦点时滚动。在设置或其他程序中输入，或按住 Ctrl、Alt、Shift、Win 时，正文不会滚动。
 
-### 数据与限制
+在「按键与窗口」中可将每次滚动距离调为 1–600 像素。要更换全局快捷键，请点击快捷键框，按下 Ctrl、Alt 或 Win 配合字母、数字或功能键，也可加上 Shift。新组合已被占用时，原快捷键仍然有效。
 
-- `settings.json` 保存偏好和窗口位置。SQLite `library.db` 以完整路径标识书籍，保存标题、最近阅读时间、字符位置和行内偏移。移走小说后需从新路径打开。便携包不会复制小说文件。
-- 纯文字模式将背景降至全透明，不设置鼠标穿透样式。请点击或拖动字形本身。Windows 分层窗口的全透明空白处可能点击到下层窗口。
-- EPUB 使用书脊顺序提取文字，每个非空正文文件作为一个目录项，不复刻 CSS、图片、复杂版式或 DRM。无 BOM 文本的编码识别可能存在歧义。
-- 全书解码后驻留内存，按需计算可见行。超长无换行段落约每 2,048 个 UTF-16 代码单元引入排版边界。适合中文小说，复杂连写文字的字形连接有限。
+## 阅读提示
 
-## 架构与编译 / Architecture and build
-
-| 目录 | 职责 / Responsibility |
-| --- | --- |
-| `src/FloatRead.App` | WPF、MVVM、视口绘制、托盘与原生热键 / WPF views, view model, viewport, tray, RegisterHotKey |
-| `src/FloatRead.Core` | 按键策略、章节索引、虚拟排版 / Input policy, chapter lookup and viewport layout |
-| `src/FloatRead.Infrastructure` | TXT、ZIP/XML/HTML 解析、JSON 与 SQLite / Book import and local persistence |
-| `src/FloatRead.Models` | 书籍、阅读位置与可绑定偏好 / Book, position and observable preferences |
-| `tests` | xUnit 单元与存储测试、无窗口渲染验证 / Unit, storage and detached rendering checks |
-
-在 Windows x64 使用 .NET 10 SDK 或兼容版本。截图脚本另外需要 Node.js 22+ 和 Edge。
-
-Use Windows x64 and .NET SDK 10 or a compatible newer SDK. Only the screenshot script requires Node.js 22+ and Edge.
-
-```powershell
-dotnet restore FloatRead.sln
-dotnet build FloatRead.sln -c Release --no-restore
-dotnet test FloatRead.sln -c Release --no-build
-dotnet run --project tests/FloatRead.Rendering -c Release --no-build
-node tests/screenshots.mjs
-./scripts/package.ps1
-```
-
-版本在 `Directory.Build.props` 中维护。GitHub Actions 在 main 推送和拉取请求时验证，发布标签须匹配版本并包含 `docs/releases/v版本号.md`。推送 `v1.0.0` 标签会触发打包与 Release 创建，发布现有 Release 也可触发附件更新。
+- **纯文字模式**　请直接点击或拖动文字。点击透明空白处可能会操作下方的窗口。
+- **阅读进度**　浮阅在本机分别保存每本书的进度。移动或重命名文件后，浮阅会将其视为新书。便携版不会自动复制小说文件。
+- **文件格式**　TXT 自动识别 UTF-8、UTF-16 和 GB18030 等编码。EPUB 仅显示正文，不显示图片或原书版式，不支持加密书籍。
 
 ## English guide
 
-- **Install** on Windows 10/11 x64. Run the standalone EXE for local application data, or extract the portable ZIP into a writable folder and keep `portable.flag` beside the executable. Both include the .NET 10 runtime. Verify the downloads against `SHA256SUMS.txt`.
-- **Read** by dropping a book on the reader or using the first toolbar button. The clock opens recent books, the list opens chapters, and the gear opens live typography, spacing, color, opacity, keyboard and window settings. Drag the page to move the window. Resize from its edges in normal mode.
-- **Scroll** by clicking the text and pressing an unmodified letter, digit, punctuation key or optionally Space. Each keydown advances 40 logical pixels by default, adjustable from 1 to 600. Holding a key follows system repeat. The mouse wheel works in both directions. Modified keys, settings input and typing in other applications do not advance the book.
-- **Toggle** text-only mode by double-clicking a glyph. Text opacity stays independent of the background. Transparent gaps may pass clicks to the application underneath. Use **Ctrl + Alt + H** anywhere to hide or restore the reader. Rebind in the second settings tab. A conflicting replacement preserves the previous binding. Closing hides to the tray by default. Right-click the tray icon to quit.
-- **Resume** from per-path SQLite history. Settings use JSON. Data lives under `%LOCALAPPDATA%\FloatRead` or the portable `Data` directory. The reader retains decoded text in memory and wraps the viewport on demand. It extracts EPUB spine text without DRM, images or CSS. Encoding detection for BOM-less TXT is heuristic.
-- **Develop** using the build commands above. The Windows workflow restores, builds, tests and packages the application. Push a matching version tag with release notes to create a GitHub Release.
+### Install
 
-## 开发计划 / Roadmap
+[Download FloatRead](https://github.com/jyuusaka/FloatRead/releases/latest) for Windows 10 or 11 x64. No separate .NET installation is required.
 
-- 手动切换 TXT 编码 / Manual TXT encoding selection
-- 书签与全文搜索 / Bookmarks and full-text search
-- EPUB 多级目录和更细的章节定位 / Nested EPUB navigation and anchors
-- 超大文件按需解码 / On-demand decoding for very large books
+- **Standalone EXE** — Run the downloaded file. Settings and reading history are saved in `%LOCALAPPDATA%\FloatRead`.
+- **Portable ZIP** — Extract the archive to a writable folder. Keep `portable.flag` beside `FloatRead.exe` and run the EXE. Settings and history are saved in the adjacent `Data` folder.
+
+### Read and customize
+
+Drag a TXT or EPUB file into the window or click the open button. Use the clock for recent books, the list for chapters and the bottom slider to jump through a book. Drag the text or title bar to move the window. Drag an edge in normal mode to resize it.
+
+Click the gear to adjust font, weight, size, spacing and colors. Text and background opacity are independent. The second settings tab lets you change the scroll distance from 1 to 600 pixels, disable Space or replace the global shortcut. If the new shortcut is taken, the previous one stays active.
+
+| Action | Default behavior |
+| --- | --- |
+| Letter, digit, punctuation key or Space | Scroll down 40 pixels. Hold to repeat |
+| Mouse wheel | Scroll in either direction |
+| Ctrl + Alt + H | Hide or restore the reader from any app |
+| Double-click the text | Toggle text-only mode |
+| Double-click the tray icon | Show or hide the window |
+
+Click the text before using the keyboard to scroll. Modified keys and typing in settings or other apps do not scroll the book. In text-only mode, click or drag the letters directly. Clicks in transparent gaps may reach the window underneath.
+
+FloatRead saves progress locally for each file and reopens your last available book on startup. Moving or renaming a file makes it a new book. The portable version does not copy book files. EPUB support is limited to unencrypted text without images or original formatting.
+
+Closing the window hides it in the system tray by default. To quit, right-click the tray icon and select **退出浮阅**.
 
 ## License
 
