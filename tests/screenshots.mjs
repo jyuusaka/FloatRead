@@ -36,12 +36,15 @@ try {
     }
   }
 
-  await mkdir('docs/images', {recursive: true});
-  for (const name of ['reader', 'text', 'settings']) {
+  const destination = process.argv[2] ?? 'docs/images';
+  await mkdir(destination, {recursive: true});
+  const names = ['reader', 'text', 'settings'];
+  if (process.argv[2]) names.push('welcome', 'idle', 'type', 'keys', 'light', 'light-settings', 'compact', 'chapters');
+  for (const name of names) {
     const png = await readFile('artifacts/render/' + name + '.png');
     const width = png.readUInt32BE(16), height = png.readUInt32BE(20);
     await send('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor: 1, mobile: false});
-    const background = name === 'text' ? '#edf3ef' : '#f6f8f5';
+    const background = name.startsWith('light') ? '#E5E5E7' : name === 'text' ? '#111113' : '#0F1012';
     const src = 'data:image/png;base64,' + png.toString('base64');
     await send('Runtime.evaluate', {awaitPromise: true, expression:
       `(async () => {
@@ -53,7 +56,7 @@ try {
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       })()`});
     const shot = await send('Page.captureScreenshot', {format: 'png', fromSurface: true});
-    await writeFile('docs/images/' + name + '.png', Buffer.from(shot.data, 'base64'));
+    await writeFile(join(destination, name + '.png'), Buffer.from(shot.data, 'base64'));
     console.log(name, width, height);
   }
   await send('Browser.close');

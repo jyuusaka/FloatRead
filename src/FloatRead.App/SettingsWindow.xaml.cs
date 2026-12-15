@@ -14,10 +14,13 @@ public partial class SettingsWindow : Window
         InitializeComponent();
         TypefaceList.ItemsSource = Fonts.SystemFontFamilies.OrderBy(x => x.Source).ToList();
         DataContext = _options;
+        SamplePaper.DataContext = vm;
+        TypeSample.Preview(_options);
         ShowShortcut();
         SourceInitialized += (_, _) =>
         {
             var area = SystemParameters.WorkArea;
+            Height = Math.Min(Height, area.Height);
             double x = Owner.Left + Owner.ActualWidth + 10;
             if (x + Width > area.Right) x = Owner.Left - Width - 10;
             Left = Math.Max(area.Left, Math.Min(x, area.Right - Width));
@@ -25,6 +28,14 @@ public partial class SettingsWindow : Window
         };
         Closed += (_, _) => vm.Flush();
     }
+
+    private void DragHeader(object sender, MouseButtonEventArgs e)
+    {
+        if (e.LeftButton == MouseButtonState.Pressed) DragMove();
+    }
+
+    private void ChangeTheme(object sender, RoutedEventArgs e) =>
+        _options.SelectTheme(((Button)sender).Tag is "Light");
 
     private void FinishStep(object sender, KeyboardFocusChangedEventArgs e) =>
         StepInput.GetBindingExpression(TextBox.TextProperty)?.UpdateTarget();
@@ -83,10 +94,9 @@ public partial class SettingsWindow : Window
         _options.Weight = defaults.Weight;
         _options.Tracking = defaults.Tracking;
         _options.LineGap = defaults.LineGap;
-        _options.Ink = defaults.Ink;
-        _options.Paper = defaults.Paper;
-        _options.InkOpacity = defaults.InkOpacity;
-        _options.PaperOpacity = defaults.PaperOpacity;
+        _options.ResetColors();
+        _options.ShowInTaskbar = defaults.ShowInTaskbar;
+        _options.AutoHideTools = defaults.AutoHideTools;
         _options.SpaceScroll = defaults.SpaceScroll;
         _options.Step = defaults.Step;
         _options.TextOnly = defaults.TextOnly;

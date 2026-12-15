@@ -113,15 +113,26 @@ public sealed class PageLayout
         int start = _blocks[block];
         int end = block + 1 < _blocks.Count ? _blocks[block + 1] : _text.Length;
         List<int> starts = [start];
+        // Remember the last legal break so punctuation can travel with its word
+        // without measuring a glyph twice or splitting a Unicode text element.
+        int lastBreak = start;
+        double widthBeforeBreak = 0;
         double x = 0;
         for (int i = start; i < end && _text[i] != '\n';)
         {
             string glyph = StringInfo.GetNextTextElement(_text, i);
             double width = _measure(glyph);
+            if (i > starts[^1] && !"，。！？、；：）》】」』”’…％".Contains(_text[i])
+                && !"（《【「『“‘".Contains(_text[i - 1]))
+            {
+                lastBreak = i;
+                widthBeforeBreak = x;
+            }
             if (x > 0 && x + width > _width)
             {
-                starts.Add(i);
-                x = 0;
+                bool fits = lastBreak > starts[^1] && x - widthBeforeBreak + width <= _width;
+                starts.Add(fits ? lastBreak : i);
+                x = fits ? x - widthBeforeBreak : 0;
             }
             x += width;
             i += glyph.Length;

@@ -63,6 +63,70 @@ public class DataTests(ITestOutputHelper log) : IDisposable
     }
 
     [Fact]
+    public void ThemeSwitchRemembersColorsAndDoesNotAffectLayoutOrKeys()
+    {
+        using var store = new LocalStore(_root);
+        var settings = store.LoadOptions();
+        Assert.False(settings.LightTheme);
+        Assert.True(settings.AutoHideTools);
+        Assert.False(settings.ShowInTaskbar);
+        settings.Ink = "#8B9392";
+        settings.PaperOpacity = 73;
+        settings.Size = 21;
+        settings.Step = 18;
+        settings.ShowInTaskbar = true;
+        settings.AutoHideTools = false;
+        settings.SelectTheme(true);
+        Assert.Equal("#FBFBFC", settings.Paper);
+        settings.Paper = "#EEEEDD";
+        settings.InkOpacity = 88;
+        store.SaveOptions(settings);
+
+        var reopened = store.LoadOptions();
+        Assert.True(reopened.LightTheme);
+        reopened.SelectTheme(false);
+        Assert.Equal(("#8B9392", 73, 100), (reopened.Ink, reopened.PaperOpacity, reopened.InkOpacity));
+        reopened.SelectTheme(true);
+        Assert.Equal(("#EEEEDD", 88), (reopened.Paper, reopened.InkOpacity));
+        Assert.Equal((21, 18, true, false), (reopened.Size, reopened.Step, reopened.ShowInTaskbar, reopened.AutoHideTools));
+        reopened.ResetColors();
+        Assert.False(reopened.LightTheme);
+        Assert.Null(reopened.AlternateColors);
+        Assert.Equal(("#CDCDD1", "#18191B", 85), (reopened.Ink, reopened.Paper, reopened.PaperOpacity));
+    }
+
+    [Fact]
+    public void PreviewDefaultsUseNeutralColorsInBothThemes()
+    {
+        using var store = new LocalStore(_root);
+        File.WriteAllText(Path.Combine(_root, "settings.json"), """
+            {"LightTheme":true,"Ink":"#243732","Paper":"#F6F8F2","PaperOpacity":94,
+             "AlternateColors":{"Ink":"#AAAAAA","Paper":"#181818","PaperOpacity":85,"InkOpacity":100}}
+            """);
+        var options = store.LoadOptions();
+        Assert.Equal(("#27282C", "#FBFBFC"), (options.Ink, options.Paper));
+        options.SelectTheme(false);
+        Assert.Equal(("#CDCDD1", "#18191B"), (options.Ink, options.Paper));
+    }
+
+    [Fact]
+    public void LegacyDefaultMigratesToDarkWhileCustomAppearanceIsPreserved()
+    {
+        using var store = new LocalStore(_root);
+        string path = Path.Combine(_root, "settings.json");
+        File.WriteAllText(path, """{"Ink":"#243732","Paper":"#F6F8F2","PaperOpacity":94,"Size":19,"Step":55}""");
+        var stock = store.LoadOptions();
+        Assert.Equal((false, "#18191B", 16, 55), (stock.LightTheme, stock.Paper, stock.Size, stock.Step));
+        File.WriteAllText(path, """{"Ink":"#112233","Paper":"#DDEEFF","Size":20,"PaperOpacity":75}""");
+        var custom = store.LoadOptions();
+        Assert.Equal(("#112233", "#DDEEFF", 20, 75), (custom.Ink, custom.Paper, custom.Size, custom.PaperOpacity));
+        custom.SelectTheme(false);
+        Assert.Equal("#CDCDD1", custom.Ink);
+        custom.SelectTheme(true);
+        Assert.Equal("#112233", custom.Ink);
+    }
+
+    [Fact]
     public void IndependentProgressAndJsonSurviveReopening()
     {
         var a = new Book("a.txt", "甲", "文本", [], "txt");

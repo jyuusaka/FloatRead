@@ -5,9 +5,13 @@ namespace FloatRead.App;
 
 public sealed class ReadingSurface : FrameworkElement
 {
+    // A layered HWND passes clicks through alpha-zero pixels before WPF gets to hit-test.
+    private static readonly Brush CellBackground = new SolidColorBrush(Color.FromArgb(1, 0, 0, 0));
     private readonly Dictionary<string, FormattedText> _glyphs = [];
+    private readonly List<(FormattedText Glyph, double X)> _row = [];
     private PageLayout? _layout;
     private ReaderViewModel? _vm;
+    private Preferences? _options;
     private Typeface _typeface = null!;
     private Brush _ink = null!;
     private double _dpi;
@@ -17,6 +21,7 @@ public sealed class ReadingSurface : FrameworkElement
     public void Attach(ReaderViewModel vm)
     {
         _vm = vm;
+        _options = vm.Options;
         vm.Loaded += (layout, position) =>
         {
             _layout = layout;
@@ -26,8 +31,18 @@ public sealed class ReadingSurface : FrameworkElement
         vm.Options.PropertyChanged += OptionsChanged;
     }
 
+    // A detached sample shares the renderer but never owns or writes reading progress.
+    public void Preview(Preferences options)
+    {
+        _options = options;
+        _layout = new PageLayout("清晨六点，渡船第一次拉响了汽笛。江面上的雾还没有散，码头像是浮在一只白瓷碗里。", default);
+        PropertyChangedEventManager.AddHandler(options, OptionsChanged, string.Empty);
+        Reflow();
+    }
+
     private void OptionsChanged(object? sender, PropertyChangedEventArgs args)
     {
+        if (args.PropertyName == nameof(Preferences.TextOnly)) InvalidateVisual();
         if (args.PropertyName is nameof(Preferences.Font) or nameof(Preferences.Size) or nameof(Preferences.Weight)
             or nameof(Preferences.LineGap) or nameof(Preferences.Tracking) or nameof(Preferences.Ink)
             or nameof(Preferences.InkOpacity)) Reflow();
@@ -47,15 +62,15 @@ public sealed class ReadingSurface : FrameworkElement
 
     private void Reflow(Position? position = null)
     {
-        if (_layout == null || _vm == null) return;
-        var o = _vm.Options;
+        if (_layout == null || _options == null || ActualWidth <= 0 || ActualHeight <= 0) return;
+        var o = _options;
         _typeface = new Typeface(new FontFamily(o.Font), FontStyles.Normal,
             FontWeight.FromOpenTypeWeight(o.Weight), FontStretches.Normal);
         _ink = ReaderViewModel.BrushFor(o.Ink, o.InkOpacity);
         _dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
         _glyphs.Clear();
         _line = Math.Ceiling(Glyph("阅").Height) + o.LineGap;
-        _layout.Arrange(ActualWidth, ActualHeight, _line, MeasureGlyph, position ?? _vm.Position);
+        _layout.Arrange(ActualWidth, ActualHeight, _line, MeasureGlyph, position ?? _vm?.Position ?? default);
         UpdatePosition();
     }
 
@@ -64,10 +79,10 @@ public sealed class ReadingSurface : FrameworkElement
         if (_glyphs.TryGetValue(text, out var glyph)) return glyph;
         if (_glyphs.Count >= 4096) _glyphs.Clear();
         return _glyphs[text] = new(text == "\t" ? "    " : text, CultureInfo.GetCultureInfo("zh-CN"),
-            FlowDirection.LeftToRight, _typeface, _vm!.Options.Size, _ink, _dpi);
+            FlowDirection.LeftToRight, _typeface, _options!.Size, _ink, _dpi);
     }
 
-    private double MeasureGlyph(string text) => Glyph(text).WidthIncludingTrailingWhitespace + _vm!.Options.Tracking;
+    private double MeasureGlyph(string text) => Glyph(text).WidthIncludingTrailingWhitespace + _options!.Tracking;
 
     protected override void OnRender(DrawingContext dc)
     {
@@ -75,20 +90,32 @@ public sealed class ReadingSurface : FrameworkElement
         if (_layout == null) return;
         foreach (var (line, y) in _layout.VisibleLines())
         {
-            double x = 0;
+            // Avoid a strip of the next line at the bottom after a resize or scroll.
+            if (y > 0 && y + Glyph("阅").Height > ActualHeight && ActualHeight >= 2 * _line) break;
+            _row.Clear();
+            double x = 0, textEnd = 0;
             var chars = StringInfo.GetTextElementEnumerator(line);
             while (chars.MoveNext())
             {
                 var text = chars.GetTextElement();
-                dc.DrawText(Glyph(text), new Point(x, y));
-                x += MeasureGlyph(text);
+                var glyph = Glyph(text);
+                _row.Add((glyph, x));
+                x += glyph.WidthIncludingTrailingWhitespace;
+                if (!string.IsNullOrWhiteSpace(text)) textEnd = x;
+                x += _options!.Tracking;
             }
+
+            // One continuous strip avoids subpixel seams between adjacent cells at fractional DPI.
+            if (_vm?.Options.TextOnly == true && textEnd > 0)
+                dc.DrawRectangle(CellBackground, null, new Rect(0, y, textEnd, _line - _options!.LineGap));
+            foreach (var (glyph, left) in _row)
+                dc.DrawText(glyph, new Point(left, y));
         }
     }
 
     private void UpdatePosition()
     {
-        _vm!.Progress(_layout!.Current, _layout.Fraction);
+        _vm?.Progress(_layout!.Current, _layout.Fraction);
         InvalidateVisual();
     }
 

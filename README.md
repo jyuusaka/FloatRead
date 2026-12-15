@@ -4,7 +4,7 @@
 
 FloatRead is a floating Windows reader for local TXT and DRM-free EPUB books. Tap a letter, number or punctuation key to scroll. Double-click the text for a text-only view. The interface is in Simplified Chinese.
 
-[下载 / Download](https://github.com/jyuusaka/FloatRead/releases/latest) · [更新说明 / Release notes](docs/releases/v1.0.1.md) · [English guide](#english-guide)
+[下载 / Download](https://github.com/jyuusaka/FloatRead/releases/latest) · [更新说明 / Release notes](docs/releases/v1.1.0.md) · [English guide](#english-guide)
 
 ## 界面 / Screenshots
 
@@ -12,7 +12,7 @@ FloatRead is a floating Windows reader for local TXT and DRM-free EPUB books. Ta
 | --- | --- |
 | ![普通阅读窗口](docs/images/reader.png) | ![纯文字阅读](docs/images/text.png) |
 
-![文字与背景设置 / Typography and colors](docs/images/settings.png)
+![外观设置 / Appearance settings](docs/images/settings.png)
 
 ## 下载与安装
 
@@ -28,11 +28,11 @@ FloatRead is a floating Windows reader for local TXT and DRM-free EPUB books. Ta
 
 ## 开始阅读
 
-1. **打开小说**　将 TXT 或 EPUB 拖入窗口，或点击工具栏的打开按钮。下次启动时，浮阅会自动打开最近一本仍在原位置的书。
-2. **翻读和跳转**　点击正文后按键下滚，或用滚轮前后阅读。拖动底部滑块跳转进度，点击目录选择章节，点击时钟切换最近读过的书。
+1. **打开小说**　将 TXT 或 EPUB 拖入窗口，或点击左上角的文件夹。下次启动时，浮阅会自动打开最近一本仍在原位置的书。
+2. **翻读和跳转**　点击正文后按键下滚，或用滚轮前后阅读。鼠标移入窗口即可看到控件。点击顶部章节名打开目录，用右下角的箭头切换章节，拖动底部滑块跳转进度。左侧的时钟可打开最近读过的书。
 3. **调整窗口**　拖动正文或标题栏移动窗口。在普通模式下，拖动窗口边缘调整大小。
-4. **调整排版**　点击齿轮，可实时调整字体、字号、字重、行距、字距和颜色。文字与背景的不透明度可分别设置。
-5. **退出浮阅**　窗口默认置顶，关闭后会隐藏到系统托盘。右键托盘图标，选择「退出浮阅」即可完全退出。
+4. **调整外观**　点击左下角的设置按钮，在「外观」中切换深浅主题，分别设置文字和背景的颜色与不透明度。在「文字排版」中调整字体、字号、字重、行距和字距，实时查看效果。
+5. **管理窗口**　浮阅默认置顶，关闭后会隐藏到系统托盘。在「按键与窗口」中可以开启任务栏图标或关闭控件自动隐藏。右键托盘图标，选择「退出浮阅」即可完全退出。
 
 ## 快捷键
 
@@ -50,7 +50,7 @@ FloatRead is a floating Windows reader for local TXT and DRM-free EPUB books. Ta
 
 ## 阅读提示
 
-- **纯文字模式**　请直接点击或拖动文字。点击透明空白处可能会操作下方的窗口。
+- **纯文字模式**　点击字格内的任意位置即可继续按键阅读，双击可恢复普通模式。行间和行尾的空白允许点击下方窗口。
 - **阅读进度**　浮阅在本机分别保存每本书的进度。移动或重命名文件后，浮阅会将其视为新书。便携版不会自动复制小说文件。
 - **文件格式**　TXT 自动识别 UTF-8、UTF-16 和 GB18030 等编码。EPUB 仅显示正文，不显示图片或原书版式，不支持加密书籍。
 
@@ -66,9 +66,9 @@ FloatRead is a floating Windows reader for local TXT and DRM-free EPUB books. Ta
 
 ### Read and customize
 
-Drag a TXT or EPUB file into the window or click the open button. Use the clock for recent books, the list for chapters and the bottom slider to jump through a book. Drag the text or title bar to move the window. Drag an edge in normal mode to resize it.
+Drag a TXT or EPUB file into the window or click the folder icon. Move the pointer over the window to reveal the controls. Use the clock for recent books, the chapter title for the contents and the bottom arrows to switch chapters. Drag the slider to jump through the book. Drag the text or title bar to move the window, or drag an edge in normal mode to resize it.
 
-Click the gear to adjust font, weight, size, spacing and colors. Text and background opacity are independent. The second settings tab lets you change the scroll distance from 1 to 600 pixels, disable Space or replace the global shortcut. If the new shortcut is taken, the previous one stays active.
+Open settings at the bottom left. **外观** switches between dark and light themes and lets you adjust text and background colors and opacity independently. **文字排版** previews font, weight, size and spacing. **按键与窗口** controls the taskbar icon, auto-hide, scroll distance (1–600 pixels), Space and the global shortcut. If a new shortcut is taken, the previous one stays active.
 
 | Action | Default behavior |
 | --- | --- |
@@ -78,7 +78,7 @@ Click the gear to adjust font, weight, size, spacing and colors. Text and backgr
 | Double-click the text | Toggle text-only mode |
 | Double-click the tray icon | Show or hide the window |
 
-Click the text before using the keyboard to scroll. Modified keys and typing in settings or other apps do not scroll the book. In text-only mode, click or drag the letters directly. Clicks in transparent gaps may reach the window underneath.
+Click the text before using the keyboard to scroll. Modified keys and typing in settings or other apps do not scroll the book. In text-only mode, click anywhere within a character’s bounds. Clicks between lines or past the end of a line reach the window underneath.
 
 FloatRead saves progress locally for each file and reopens your last available book on startup. Moving or renaming a file makes it a new book. The portable version does not copy book files. EPUB support is limited to unencrypted text without images or original formatting.
 

@@ -4,6 +4,17 @@ namespace FloatRead.Core.Tests;
 
 public class LayoutTests
 {
+    [Theory]
+    [InlineData("雾港来信。", "雾港来", "信。")]
+    [InlineData("林遥说「好」", "林遥说", "「好」")]
+    [InlineData("看见花🌸！」", "看见花", "🌸！」")]
+    public void ChinesePunctuationStaysWithText(string text, string first, string second)
+    {
+        var page = new PageLayout(text);
+        page.Arrange(4, 100, 10, _ => 1, default);
+        Assert.Equal(new[] { first, second }, page.VisibleLines().Select(x => x.Text));
+    }
+
     [Fact]
     public void RepeatedStepsRestoreWithSubLinePrecision()
     {

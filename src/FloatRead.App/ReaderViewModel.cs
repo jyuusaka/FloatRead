@@ -18,12 +18,25 @@ public sealed class ReaderViewModel : Observable, IDisposable
     public Preferences Options { get; }
     public Book? Book { get; private set; }
     public string Title => _loading != null ? "正在打开…" : Book?.Title ?? "浮阅";
-    public string Welcome => _loading != null ? "正在整理章节…" : "从一本书开始";
+    public string Welcome => _loading != null ? "正在整理章节…" : "打开本地书籍";
     public bool HasBook => Book != null;
+    public bool PointerInside
+    {
+        get;
+        set
+        {
+            if (field == value) return;
+            field = value;
+            Notify(nameof(ToolsVisible));
+        }
+    }
+    public bool ToolsVisible => !HasBook || (!Options.TextOnly && (PointerInside || !Options.AutoHideTools));
     public Visibility EmptyVisibility => HasBook ? Visibility.Collapsed : Visibility.Visible;
     public Position Position { get; private set; }
-    public string Section => Book == null ? "浮阅  ·  本地阅读" :
-        Book.Chapters[ChapterIndex.Find(Book.Chapters, Position.Offset)].Name;
+    public int ChapterNumber => Book == null ? -1 : ChapterIndex.Find(Book.Chapters, Position.Offset);
+    public string Section => Book == null ? "" : Book.Chapters[ChapterNumber].Name;
+    public bool HasPrevious => ChapterNumber > 0;
+    public bool HasNext => Book != null && ChapterNumber + 1 < Book.Chapters.Count;
     public double Fraction { get; private set; }
     public string Percent => $"{Fraction * 100:0.0}%";
     public Brush PageBrush => BrushFor(Options.Paper, Options.TextOnly ? 0 : Options.PaperOpacity);
@@ -36,9 +49,12 @@ public sealed class ReaderViewModel : Observable, IDisposable
         _store = store;
         Options = store.LoadOptions();
         ToggleMode = new ActionCommand(() => Options.TextOnly = !Options.TextOnly);
-        Options.PropertyChanged += (_, _) =>
+        Options.PropertyChanged += (_, e) =>
         {
-            Notify(nameof(PageBrush));
+            if (e.PropertyName is nameof(Preferences.Paper) or nameof(Preferences.PaperOpacity) or nameof(Preferences.TextOnly))
+                Notify(nameof(PageBrush));
+            if (e.PropertyName is nameof(Preferences.TextOnly) or nameof(Preferences.AutoHideTools))
+                Notify(nameof(ToolsVisible));
             SettingsChanged();
         };
         _save.Tick += (_, _) => Flush();
@@ -82,6 +98,7 @@ public sealed class ReaderViewModel : Observable, IDisposable
             Position = saved;
             Loaded?.Invoke(layout, saved);
             Notify(nameof(HasBook));
+            Notify(nameof(ToolsVisible));
             Notify(nameof(EmptyVisibility));
         }
         catch (OperationCanceledException) when (request.IsCancellationRequested) { }
@@ -107,6 +124,8 @@ public sealed class ReaderViewModel : Observable, IDisposable
         Notify(nameof(Fraction));
         Notify(nameof(Percent));
         Notify(nameof(Section));
+        Notify(nameof(HasPrevious));
+        Notify(nameof(HasNext));
         _bookDirty = true;
         _save.Start();
     }

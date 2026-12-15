@@ -35,7 +35,15 @@ public sealed class LocalStore : IDisposable
     public Preferences LoadOptions()
     {
         if (!File.Exists(_settings)) return new();
-        try { return JsonSerializer.Deserialize<Preferences>(File.ReadAllText(_settings)) ?? new(); }
+        try
+        {
+            using var json = JsonDocument.Parse(File.ReadAllText(_settings));
+            var options = json.RootElement.Deserialize<Preferences>() ?? new();
+            if (json.RootElement.ValueKind == JsonValueKind.Object &&
+                json.RootElement.TryGetProperty(nameof(Preferences.Paper), out _))
+                options.UpgradeLegacyColors(!json.RootElement.TryGetProperty(nameof(Preferences.LightTheme), out _));
+            return options;
+        }
         catch (JsonException)
         {
             File.Move(_settings, _settings + $".{DateTime.UtcNow.Ticks}.bak");

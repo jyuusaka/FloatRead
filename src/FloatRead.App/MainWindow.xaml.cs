@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Windows.Media.Animation;
 using Microsoft.Win32;
 using Forms = System.Windows.Forms;
 
@@ -16,10 +17,22 @@ public partial class MainWindow : Window
     public MainWindow(ReaderViewModel vm, string? file)
     {
         _vm = vm;
+        var o = vm.Options;
+        ReaderPalette.Apply(o.LightTheme);
         DataContext = vm;
         InitializeComponent();
         Reader.Attach(vm);
-        var o = vm.Options;
+        o.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(Preferences.LightTheme)) ReaderPalette.Apply(o.LightTheme);
+        };
+        vm.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(ReaderViewModel.ToolsVisible)) UpdateTools();
+        };
+        MouseEnter += (_, _) => vm.PointerInside = true;
+        MouseLeave += (_, _) => vm.PointerInside = false;
+        UpdateTools();
         Width = Math.Clamp(o.Width, MinWidth, Math.Max(MinWidth, SystemParameters.WorkArea.Width));
         Height = Math.Clamp(o.Height, MinHeight, Math.Max(MinHeight, SystemParameters.WorkArea.Height));
         if (o.Left is double x && o.Top is double y &&
@@ -49,6 +62,24 @@ public partial class MainWindow : Window
         };
         Closing += OnClosing;
     }
+
+    private void UpdateTools()
+    {
+        var show = _vm.ToolsVisible;
+        Chrome.IsHitTestVisible = show;
+        double target = show ? 1 : 0;
+        double previous = Chrome.Opacity;
+        Chrome.BeginAnimation(OpacityProperty, null);
+        Chrome.Opacity = target;
+        if (previous != target && IsVisible && _vm.HasBook && !_vm.Options.TextOnly && SystemParameters.ClientAreaAnimation)
+        {
+            Chrome.BeginAnimation(OpacityProperty, new DoubleAnimation(previous, target,
+                TimeSpan.FromMilliseconds(show ? 120 : 150)) { FillBehavior = FillBehavior.Stop });
+        }
+    }
+
+    private void TogglePin(object sender, RoutedEventArgs e) =>
+        _vm.Options.AlwaysOnTop = !_vm.Options.AlwaysOnTop;
 
     private void CreateTray()
     {
@@ -112,63 +143,47 @@ public partial class MainWindow : Window
             await _vm.OpenAsync(files[0]);
     }
 
+    private void ChangeChapter(object sender, RoutedEventArgs e)
+    {
+        if (_vm.Book is not { } book) return;
+        int next = _vm.ChapterNumber + (sender == Previous ? -1 : 1);
+        if (next >= 0 && next < book.Chapters.Count) Reader.Jump(book.Chapters[next].Offset);
+    }
+
     private void OpenChapters(object sender, RoutedEventArgs e)
     {
         if (_vm.Book is not { } book) return;
-        int index = ChapterIndex.Find(book.Chapters, _vm.Position.Offset);
-        Choose("章节目录", book.Chapters, nameof(Chapter.Name), index, item =>
+        int index = _vm.ChapterNumber;
+        Choose("章节目录", book.Chapters.Select(c => c.Name).ToArray(), index, selected =>
         {
-            if (_vm.Book == book) Reader.Jump(((Chapter)item).Offset);
+            if (_vm.Book == book) Reader.Jump(book.Chapters[selected].Offset);
         });
     }
 
     private void OpenRecent(object sender, RoutedEventArgs e)
     {
         _vm.Flush();
-        Choose("最近阅读", _vm.Recent().Select(x => new RecentRow(
-            $"{x.Title}    {x.Fraction * 100:0.#}%    {x.LastRead:MM-dd HH:mm}", x.Path
-        )).ToList(), nameof(RecentRow.Label), 0, item => _ = _vm.OpenAsync(((RecentRow)item).Path));
+        var recent = _vm.Recent();
+        Choose("最近阅读", recent.Select(x =>
+            $"{x.Title}    {x.Fraction * 100:0.#}%    {x.LastRead:MM-dd HH:mm}").ToArray(),
+            0, selected => _ = _vm.OpenAsync(recent[selected].Path));
     }
 
-    private record RecentRow(string Label, string Path);
-
-    private void Choose(string title, System.Collections.IEnumerable items, string label, int index, Action<object> select)
+    private void Choose(string title, IReadOnlyList<string> labels, int index, Action<int> select)
     {
         _picker?.Close();
-        var list = new ListBox { ItemsSource = items, DisplayMemberPath = label, SelectedIndex = index,
-            BorderThickness = new Thickness(0), Padding = new Thickness(8), FontSize = 15 };
-        var box = new Window { Title = title, Owner = this, Width = 390, Height = 420,
-            ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.CenterOwner };
+        var box = new BookListWindow(title, labels, index) { Owner = this };
         _picker = box;
-        var panel = new DockPanel { Margin = new Thickness(12) };
-        var button = new Button { Content = "打开选中项", Background = BrushForButton(), Margin = new Thickness(0, 10, 0, 0), IsDefault = true };
-        DockPanel.SetDock(button, Dock.Bottom);
-        panel.Children.Add(button);
-        panel.Children.Add(list);
-        box.Content = panel;
-        void Accept()
-        {
-            if (list.SelectedItem == null) return;
-            box.Close();
-            select(list.SelectedItem);
-        }
-        list.MouseDoubleClick += (_, _) => Accept();
-        button.Click += (_, _) => Accept();
-        box.Closed += (_, _) => { _picker = null; Reader.Focus(); };
-        box.PreviewKeyDown += (_, args) => { if (args.Key == Key.Escape) box.Close(); };
+        box.Selected += select;
+        box.Closed += (_, _) => { _picker = null; if (IsVisible) Reader.Focus(); };
         box.Show();
-        list.Focus();
-        if (list.SelectedItem != null) list.ScrollIntoView(list.SelectedItem);
-        else button.Content = "暂无阅读记录";
     }
-
-    private static Brush BrushForButton() => ReaderViewModel.BrushFor("#CDEADE", 100);
 
     private void OpenSettings(object sender, RoutedEventArgs e)
     {
         if (_settings != null) { _settings.Activate(); return; }
         _settings = new SettingsWindow(_vm, _hotkey.Binding) { Owner = this };
-        _settings.Closed += (_, _) => { _settings = null; Reader.Focus(); };
+        _settings.Closed += (_, _) => { _settings = null; if (IsVisible) Reader.Focus(); };
         _settings.Show();
     }
 
@@ -186,12 +201,19 @@ public partial class MainWindow : Window
         else RestoreReader();
     }
 
+    private void Minimize(object sender, RoutedEventArgs e)
+    {
+        if (ShowInTaskbar) WindowState = WindowState.Minimized;
+        else HideReader(sender, e);
+    }
+
     private void HideReader(object sender, RoutedEventArgs e)
     {
+        Hide();
+        _vm.PointerInside = false;
         _picker?.Close();
         _settings?.Close();
         _vm.Flush();
-        Hide();
     }
 
     private void CloseReader(object sender, RoutedEventArgs e) => Close();

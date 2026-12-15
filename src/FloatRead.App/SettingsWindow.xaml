@@ -1,107 +1,222 @@
 <Window x:Class="FloatRead.App.SettingsWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
- xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="阅读设置" Width="404" Height="590" MinWidth="360" MinHeight="360"
- FontFamily="Microsoft YaHei UI" FontSize="14" Foreground="#203D36" Background="#F6F8F5"
- ShowInTaskbar="False" ResizeMode="CanResizeWithGrip" WindowStartupLocation="Manual">
+ xmlns:local="clr-namespace:FloatRead.App" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+ Title="阅读设置" Width="546" Height="464" MinWidth="448" MinHeight="330"
+ FontFamily="Microsoft YaHei UI" FontSize="13" Foreground="{DynamicResource Label}" Background="Transparent"
+ ShowInTaskbar="False" WindowStyle="None" AllowsTransparency="True" WindowStartupLocation="Manual" UseLayoutRounding="True">
+ <shell:WindowChrome.WindowChrome>
+  <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="5" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+ </shell:WindowChrome.WindowChrome>
  <Window.Resources>
   <Style TargetType="TabItem">
+   <Setter Property="Foreground" Value="{DynamicResource Secondary}"/>
    <Setter Property="Template">
     <Setter.Value>
      <ControlTemplate TargetType="TabItem">
-      <Border x:Name="Tab" Padding="18,8" CornerRadius="8" Background="Transparent" Cursor="Hand">
-       <ContentPresenter x:Name="TitleText" ContentSource="Header"/>
+      <Border x:Name="Tab" Background="Transparent" CornerRadius="6" Margin="0,2" Padding="10,8">
+       <DockPanel>
+        <Viewbox Width="16" Height="16" Margin="0,0,9,0">
+         <Canvas Width="24" Height="24">
+          <Path Data="{TemplateBinding Tag}" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.65" StrokeLineJoin="Round"/>
+         </Canvas>
+        </Viewbox>
+        <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
+       </DockPanel>
       </Border>
       <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="Tab" Property="Background" Value="{DynamicResource Hover}"/>
+       </Trigger>
        <Trigger Property="IsSelected" Value="True">
-        <Setter TargetName="Tab" Property="Background" Value="#D9EEE5"/>
-        <Setter TargetName="TitleText" Property="TextElement.FontWeight" Value="SemiBold"/>
-        <Setter TargetName="TitleText" Property="TextElement.Foreground" Value="{StaticResource Accent}"/>
+        <Setter TargetName="Tab" Property="Background" Value="{DynamicResource Field}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Label}"/>
        </Trigger>
       </ControlTemplate.Triggers>
      </ControlTemplate>
     </Setter.Value>
    </Setter>
   </Style>
-  <Style TargetType="TextBox">
-   <Setter Property="Padding" Value="8,5"/>
-   <Setter Property="BorderBrush" Value="#A6BEB5"/>
-   <Setter Property="VerticalContentAlignment" Value="Center"/>
+  <Style x:Key="Caption" TargetType="TextBlock">
+   <Setter Property="FontSize" Value="12"/>
+   <Setter Property="Foreground" Value="{DynamicResource Secondary}"/>
+   <Setter Property="Margin" Value="0,0,0,8"/>
+  </Style>
+  <Style x:Key="Number" TargetType="TextBlock">
+   <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
+   <Setter Property="FontFamily" Value="Segoe UI"/>
+   <Setter Property="Width" Value="50"/>
+   <Setter Property="VerticalAlignment" Value="Center"/>
+   <Setter Property="TextAlignment" Value="Right"/>
   </Style>
  </Window.Resources>
- <DockPanel Margin="18,12,18,16">
-  <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
-   <Button Content="恢复默认设置" Click="Reset" HorizontalAlignment="Left"/>
-   <Button Content="完成" Padding="25,7" Background="#CDEADE" Click="Done" HorizontalAlignment="Right"/>
-  </DockPanel>
-  <TabControl BorderThickness="0" Background="Transparent" Padding="0,6">
-   <TabItem Header="文字与背景">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-     <StackPanel Margin="10,14,10,8">
-      <TextBlock Text="正文字体" Foreground="{StaticResource Accent}" FontWeight="SemiBold" Margin="0,0,0,8"/>
-      <ComboBox x:Name="TypefaceList" Padding="8,5" SelectedValuePath="Source" DisplayMemberPath="Source" SelectedValue="{Binding Font}" Margin="0,0,0,8"/>
-      <DockPanel Margin="0,7">
-       <TextBlock Text="字号" Width="94" VerticalAlignment="Center"/>
-       <TextBlock DockPanel.Dock="Right" Text="{Binding Size}" Width="40" TextAlignment="Right" VerticalAlignment="Center"/>
-       <Slider Minimum="12" Maximum="48" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Size}" IsMoveToPointEnabled="True"/>
-      </DockPanel>
-      <DockPanel Margin="0,7">
-       <TextBlock Text="字重" Width="94" VerticalAlignment="Center"/>
-       <TextBlock DockPanel.Dock="Right" Text="{Binding Weight}" Width="40" TextAlignment="Right" VerticalAlignment="Center"/>
-       <Slider Minimum="100" Maximum="900" TickFrequency="100" IsSnapToTickEnabled="True" Value="{Binding Weight}" IsMoveToPointEnabled="True"/>
-      </DockPanel>
-      <DockPanel Margin="0,7">
-       <TextBlock Text="行间距" Width="94" VerticalAlignment="Center"/>
-       <TextBlock DockPanel.Dock="Right" Text="{Binding LineGap}" Width="40" TextAlignment="Right" VerticalAlignment="Center"/>
-       <Slider Minimum="0" Maximum="36" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding LineGap}" IsMoveToPointEnabled="True"/>
-      </DockPanel>
-      <DockPanel Margin="0,7">
-       <TextBlock Text="字间距" Width="94" VerticalAlignment="Center"/>
-       <TextBlock DockPanel.Dock="Right" Text="{Binding Tracking}" Width="40" TextAlignment="Right" VerticalAlignment="Center"/>
-       <Slider Minimum="0" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Tracking}" IsMoveToPointEnabled="True"/>
-      </DockPanel>
-      <UniformGrid Columns="2" Margin="0,10,0,6">
-       <Button Tag="Ink" Click="ChooseColor" Background="#EAF0ED" Margin="0,0,4,0">
-        <StackPanel Orientation="Horizontal"><Border Width="17" Height="17" Background="{Binding Ink}" CornerRadius="5" Margin="0,0,8,0"/><TextBlock Text="文字颜色"/></StackPanel>
-       </Button>
-       <Button Tag="Paper" Click="ChooseColor" Background="#EAF0ED" Margin="4,0,0,0">
-        <StackPanel Orientation="Horizontal"><Border Width="17" Height="17" Background="{Binding Paper}" CornerRadius="5" Margin="0,0,8,0"/><TextBlock Text="背景颜色"/></StackPanel>
-       </Button>
-      </UniformGrid>
-      <DockPanel Margin="0,7">
-       <TextBlock Text="文字不透明度" Width="94" VerticalAlignment="Center"/>
-       <TextBlock DockPanel.Dock="Right" Text="{Binding InkOpacity}" Width="40" TextAlignment="Right" VerticalAlignment="Center"/>
-       <Slider Minimum="15" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding InkOpacity}" IsMoveToPointEnabled="True"/>
-      </DockPanel>
-      <DockPanel Margin="0,7">
-       <TextBlock Text="背景不透明度" Width="94" VerticalAlignment="Center"/>
-       <TextBlock DockPanel.Dock="Right" Text="{Binding PaperOpacity}" Width="40" TextAlignment="Right" VerticalAlignment="Center"/>
-       <Slider Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding PaperOpacity}" IsMoveToPointEnabled="True"/>
-      </DockPanel>
-      <CheckBox Content="纯文字模式（双击正文切换）" IsChecked="{Binding TextOnly}"/>
-      <TextBlock Foreground="#536D63" Text="调整会立即应用到阅读窗口。" Margin="0,5"/>
-     </StackPanel>
-    </ScrollViewer>
-   </TabItem>
-   <TabItem Header="按键与窗口">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-     <StackPanel Margin="10,14">
-      <TextBlock Text="正文滚动" FontWeight="SemiBold" Foreground="{StaticResource Accent}"/>
-      <TextBlock Text="点击正文后，按字母、数字或普通符号向下滚动。" TextWrapping="Wrap" Margin="0,7"/>
-      <DockPanel Margin="0,5">
-       <TextBlock Text="每次滚动（1–600 像素）" VerticalAlignment="Center"/>
-       <TextBox x:Name="StepInput" Width="80" HorizontalAlignment="Right" Text="{Binding Step, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" LostKeyboardFocus="FinishStep"/>
-      </DockPanel>
-      <CheckBox Content="空格键也可滚动" IsChecked="{Binding SpaceScroll}"/>
-      <Separator Margin="0,8,0,14"/>
-      <TextBlock Text="全局显示 / 隐藏" FontWeight="SemiBold" Foreground="{StaticResource Accent}"/>
-      <TextBlock Text="点击下框，按下修饰键与字母、数字或功能键。" Margin="0,7" TextWrapping="Wrap"/>
-      <TextBox x:Name="Capture" IsReadOnly="True" PreviewKeyDown="RecordKey" InputMethod.IsInputMethodEnabled="False"/>
-      <TextBlock x:Name="Hint" TextWrapping="Wrap" Foreground="#A34E29" Margin="0,5"/>
-      <Separator Margin="0,8"/>
-      <CheckBox Content="阅读窗口始终置顶" IsChecked="{Binding AlwaysOnTop}"/>
-      <CheckBox Content="关闭窗口时隐藏到系统托盘" IsChecked="{Binding CloseToTray}"/>
-     </StackPanel>
-    </ScrollViewer>
-   </TabItem>
-  </TabControl>
- </DockPanel>
+ <Border BorderThickness="1" BorderBrush="{DynamicResource Outline}" Background="{DynamicResource Sidebar}" CornerRadius="10">
+  <Grid>
+   <TabControl x:Name="SettingsTabs" TabStripPlacement="Left" Foreground="{DynamicResource Label}">
+    <TabControl.Template>
+     <ControlTemplate TargetType="TabControl">
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="142"/><ColumnDefinition/></Grid.ColumnDefinitions>
+       <DockPanel Margin="10,0,10,12">
+        <TextBlock Text="阅读设置" DockPanel.Dock="Top" Height="53" Padding="10,16,0,0" FontWeight="SemiBold" FontSize="14"/>
+        <Button DockPanel.Dock="Bottom" Content="恢复默认设置" Foreground="{DynamicResource Secondary}" Padding="9,6"
+                HorizontalAlignment="Left" Click="Reset"/>
+        <StackPanel IsItemsHost="True" KeyboardNavigation.TabNavigation="Once"/>
+       </DockPanel>
+       <Border Grid.Column="1" Background="{DynamicResource Surface}" CornerRadius="8" Margin="0,5,5,5">
+        <DockPanel Margin="22,0,21,13">
+         <TextBlock DockPanel.Dock="Top" Text="{Binding SelectedItem.Header,RelativeSource={RelativeSource TemplatedParent}}"
+                    FontSize="15" FontWeight="SemiBold" Padding="0,13,0,0" Height="53"/>
+         <Button DockPanel.Dock="Bottom" Content="完成" Style="{StaticResource Primary}" Click="Done" HorizontalAlignment="Right"/>
+         <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent"/>
+        </DockPanel>
+       </Border>
+      </Grid>
+     </ControlTemplate>
+    </TabControl.Template>
+    <TabItem Header="外观" Tag="{StaticResource AppearanceIcon}">
+     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="0,0,0,12" TextElement.Foreground="{DynamicResource Label}">
+       <DockPanel Margin="0,0,0,14">
+        <TextBlock Text="界面主题" VerticalAlignment="Center"/>
+        <Border CornerRadius="8" Padding="3" Background="{DynamicResource Sidebar}" HorizontalAlignment="Right">
+         <UniformGrid Columns="2">
+         <Button Tag="Dark" Click="ChangeTheme" Content="深色">
+          <Button.Style>
+           <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Foreground" Value="{DynamicResource Secondary}"/>
+            <Setter Property="Padding" Value="12,4"/>
+            <Style.Triggers>
+             <DataTrigger Binding="{Binding LightTheme}" Value="false">
+              <Setter Property="Background" Value="{DynamicResource Selected}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Label}"/>
+             </DataTrigger>
+            </Style.Triggers>
+           </Style>
+          </Button.Style>
+         </Button>
+         <Button Tag="Light" Click="ChangeTheme" Content="浅色">
+          <Button.Style>
+           <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Foreground" Value="{DynamicResource Secondary}"/>
+            <Setter Property="Padding" Value="12,4"/>
+            <Style.Triggers>
+             <DataTrigger Binding="{Binding LightTheme}" Value="true">
+              <Setter Property="Background" Value="{DynamicResource Selected}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Label}"/>
+             </DataTrigger>
+            </Style.Triggers>
+           </Style>
+          </Button.Style>
+         </Button>
+         </UniformGrid>
+        </Border>
+       </DockPanel>
+       <TextBlock Text="阅读颜色" Style="{StaticResource Caption}"/>
+       <DockPanel Margin="0,5">
+        <TextBlock Text="文字颜色" VerticalAlignment="Center"/>
+        <Button Tag="Ink" Click="ChooseColor" HorizontalAlignment="Right" Padding="9,5" Background="{DynamicResource Field}" BorderThickness="1" BorderBrush="{DynamicResource Outline}">
+         <StackPanel Orientation="Horizontal">
+          <Border Background="{Binding Ink}" Width="14" Height="14" CornerRadius="3" BorderThickness="1" BorderBrush="{DynamicResource Secondary}"/>
+          <TextBlock Text="{Binding Ink}" Margin="8,0,0,0" FontFamily="Consolas" VerticalAlignment="Center"/>
+         </StackPanel>
+        </Button>
+       </DockPanel>
+       <DockPanel Margin="0,5">
+        <TextBlock Text="背景颜色" VerticalAlignment="Center"/>
+        <Button Tag="Paper" Click="ChooseColor" HorizontalAlignment="Right" Padding="9,5" Background="{DynamicResource Field}" BorderThickness="1" BorderBrush="{DynamicResource Outline}">
+         <StackPanel Orientation="Horizontal">
+          <Border Background="{Binding Paper}" Width="14" Height="14" CornerRadius="3" BorderThickness="1" BorderBrush="{DynamicResource Secondary}"/>
+          <TextBlock Text="{Binding Paper}" Margin="8,0,0,0" FontFamily="Consolas" VerticalAlignment="Center"/>
+         </StackPanel>
+        </Button>
+       </DockPanel>
+       <DockPanel Margin="0,6">
+        <TextBlock Text="文字不透明度" Width="100" VerticalAlignment="Center"/>
+        <TextBlock DockPanel.Dock="Right" Style="{StaticResource Number}" Text="{Binding InkOpacity,StringFormat={}{0}%}"/>
+        <Slider AutomationProperties.Name="文字不透明度" Minimum="15" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding InkOpacity}"/>
+       </DockPanel>
+       <DockPanel Margin="0,6">
+        <TextBlock Text="背景不透明度" Width="100" VerticalAlignment="Center"/>
+        <TextBlock DockPanel.Dock="Right" Style="{StaticResource Number}" Text="{Binding PaperOpacity,StringFormat={}{0}%}"/>
+        <Slider AutomationProperties.Name="背景不透明度" Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding PaperOpacity}"/>
+       </DockPanel>
+       <Border Height="1" Background="{DynamicResource Outline}" Margin="0,10,0,6"/>
+       <CheckBox Content="纯文字模式" IsChecked="{Binding TextOnly}"/>
+       <TextBlock Text="双击正文可在两种模式间切换" Style="{StaticResource Caption}" Margin="0,0,0,2"/>
+      </StackPanel>
+     </ScrollViewer>
+    </TabItem>
+    <TabItem Header="文字排版" Tag="{StaticResource TypeIcon}">
+     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="0,0,0,12" TextElement.Foreground="{DynamicResource Label}">
+       <DockPanel Margin="0,0,0,9">
+        <TextBlock Text="正文字体" Width="100" VerticalAlignment="Center"/>
+        <ComboBox x:Name="TypefaceList" Height="32" SelectedValuePath="Source" DisplayMemberPath="Source" SelectedValue="{Binding Font}" AutomationProperties.Name="正文字体"/>
+       </DockPanel>
+       <DockPanel Margin="0,7">
+        <TextBlock Text="字号" Width="100" VerticalAlignment="Center"/>
+        <TextBlock DockPanel.Dock="Right" Style="{StaticResource Number}" Text="{Binding Size}"/>
+        <Slider AutomationProperties.Name="字号" Minimum="12" Maximum="48" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Size}"/>
+       </DockPanel>
+       <DockPanel Margin="0,7">
+        <TextBlock Text="字重" Width="100" VerticalAlignment="Center"/>
+        <TextBlock DockPanel.Dock="Right" Style="{StaticResource Number}" Text="{Binding Weight}"/>
+        <Slider AutomationProperties.Name="字重" Minimum="100" Maximum="900" TickFrequency="100" IsSnapToTickEnabled="True" Value="{Binding Weight}"/>
+       </DockPanel>
+       <DockPanel Margin="0,7">
+        <TextBlock Text="行间距" Width="100" VerticalAlignment="Center"/>
+        <TextBlock DockPanel.Dock="Right" Style="{StaticResource Number}" Text="{Binding LineGap}"/>
+        <Slider AutomationProperties.Name="行间距" Minimum="0" Maximum="36" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding LineGap}"/>
+       </DockPanel>
+       <DockPanel Margin="0,7">
+        <TextBlock Text="字间距" Width="100" VerticalAlignment="Center"/>
+        <TextBlock DockPanel.Dock="Right" Style="{StaticResource Number}" Text="{Binding Tracking}"/>
+        <Slider AutomationProperties.Name="字间距" Minimum="0" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Tracking}"/>
+       </DockPanel>
+       <TextBlock Text="预览" Style="{StaticResource Caption}" Margin="0,16,0,8"/>
+       <Grid>
+        <Border x:Name="SamplePaper" Background="{Binding PageBrush}" CornerRadius="7"/>
+        <local:ReadingSurface x:Name="TypeSample" Height="84" Margin="12" ClipToBounds="True" IsHitTestVisible="False"/>
+       </Grid>
+      </StackPanel>
+     </ScrollViewer>
+    </TabItem>
+    <TabItem Header="按键与窗口" Tag="{StaticResource KeyboardIcon}">
+     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="0,0,0,12" TextElement.Foreground="{DynamicResource Label}">
+       <DockPanel Margin="0,0,0,3">
+        <TextBlock Text="每次滚动（像素）" VerticalAlignment="Center"/>
+        <TextBox x:Name="StepInput" ToolTip="可输入 1 到 600" Width="80" HorizontalAlignment="Right" Text="{Binding Step, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" LostKeyboardFocus="FinishStep"/>
+       </DockPanel>
+       <CheckBox Content="按空格键滚动" IsChecked="{Binding SpaceScroll}"/>
+       <Border Height="1" Background="{DynamicResource Outline}" Margin="0,5,0,12"/>
+       <TextBlock Text="全局快捷键" Style="{StaticResource Caption}"/>
+       <DockPanel>
+        <TextBlock Text="隐藏或恢复窗口" VerticalAlignment="Center"/>
+        <TextBox x:Name="Capture" Width="162" HorizontalAlignment="Right" IsReadOnly="True" PreviewKeyDown="RecordKey" InputMethod.IsInputMethodEnabled="False"/>
+       </DockPanel>
+       <TextBlock Text="点击后按下新的组合键" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+       <TextBlock x:Name="Hint" TextWrapping="Wrap" Foreground="{DynamicResource Hint}">
+        <TextBlock.Style>
+         <Style TargetType="TextBlock">
+          <Style.Triggers>
+           <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+          </Style.Triggers>
+         </Style>
+        </TextBlock.Style>
+       </TextBlock>
+       <Border Height="1" Background="{DynamicResource Outline}" Margin="0,10,0,12"/>
+       <TextBlock Text="阅读窗口" Style="{StaticResource Caption}" Margin="0,0,0,2"/>
+       <CheckBox Content="始终置顶" IsChecked="{Binding AlwaysOnTop}"/>
+       <CheckBox Content="鼠标移出时隐藏控件" IsChecked="{Binding AutoHideTools}"/>
+       <CheckBox Content="在任务栏显示浮阅" IsChecked="{Binding ShowInTaskbar}"/>
+       <CheckBox Content="关闭窗口时隐藏到托盘" IsChecked="{Binding CloseToTray}"/>
+      </StackPanel>
+     </ScrollViewer>
+    </TabItem>
+   </TabControl>
+   <DockPanel LastChildFill="False" VerticalAlignment="Top" Height="46" Background="Transparent" MouseLeftButtonDown="DragHeader" Margin="0,2,11,0">
+    <Button DockPanel.Dock="Right" Style="{StaticResource CloseTool}" ToolTip="关闭设置" Click="Done" IsCancel="True"/>
+   </DockPanel>
+  </Grid>
+ </Border>
 </Window>
