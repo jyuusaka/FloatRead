@@ -7,6 +7,11 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      stage_preview:
+        description: Upload verified packages to the existing pre-release draft on main
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -43,9 +48,9 @@ jobs:
           if-no-files-found: error
 
   release:
-    # Preview assets include a locally signed APK and a matching checksum manifest.
-    # Leave these uploads intact when the pre-release is published.
-    if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
+    if: >-
+      (startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.stage_preview)
     needs: verify
     permissions:
       contents: write
@@ -56,7 +61,29 @@ jobs:
         with:
           name: FloatRead-win-x64
           path: dist
+      - name: Stage verified packages alongside the signed Android APK
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = ([xml](Get-Content Directory.Build.props -Raw)).Project.PropertyGroup.Version
+          $tag = "v$version"
+          $draft = gh release view $tag --json isDraft,isPrerelease,assets | ConvertFrom-Json
+          if ($LASTEXITCODE -or !$draft.isDraft -or !$draft.isPrerelease -or $version -notmatch '-preview\.') {
+            throw 'Expected an existing preview draft for this version'
+          }
+          $apk = @($draft.assets | Where-Object name -eq 'FloatRead-android.apk')
+          if ($apk.Count -ne 1 -or $apk[0].state -ne 'uploaded' -or $apk[0].digest -notmatch '^sha256:([a-f0-9]{64})$') {
+            throw 'Upload the locally signed APK to the draft first'
+          }
+          $hash = $Matches[1].ToUpperInvariant()
+          "$hash  FloatRead-android.apk" | Add-Content dist/SHA256SUMS.txt -Encoding ascii
+          $files = (Get-ChildItem -File dist).FullName
+          gh release upload $tag @files --clobber
+          if ($LASTEXITCODE) { throw 'Draft upload failed' }
       - name: Create or update the release
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh

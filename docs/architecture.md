@@ -62,4 +62,4 @@ node tests/screenshots.mjs
 
 先通过 PR 合并到 main。在已配置 JDK 17、Android SDK 35 和对应 Build Tools 的 Windows 上运行 `./scripts/package.ps1 -IncludeAndroid` 生成三款 Windows 客户端、自包含服务端 ZIP、签名 APK 和完整 SHA-256 清单。签名密钥存放于当前用户的 `%LOCALAPPDATA%\FloatRead\AndroidSigning`，请妥善备份并沿用同一密钥。设置 `JAVA_HOME` 和 `ANDROID_HOME` 后可用 `-BuildToolsVersion` 指定已安装的目录名。
 
-预览版从合并后的提交创建 GitHub Pre-release 并上传全套文件。CI 对预览版本执行构建和跨端验证，不覆盖带签名的安装包或校验清单。详见[同步验证记录](cloud-verification.md)。
+预览版从合并后的提交创建 GitHub Pre-release 并上传全套文件。预览版可以从本机上传全套文件，也可以先在同版本的预发布草稿中上传签名 APK，再在 main 手动运行 Windows 工作流并勾选 `stage_preview`。工作流验证后向草稿上传 Windows 和服务端文件，合并 APK 摘要生成 SHA-256 清单。私钥留在本机。公开前核对草稿附件和清单，公开后工作流不再替换预览版文件。详见[同步验证记录](cloud-verification.md)。
