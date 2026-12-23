@@ -55,6 +55,10 @@ public sealed class PageLayout
     public void Scroll(double delta)
     {
         _pixels += delta;
+        // Fractional DPI steps can leave a whole-line scroll a few ulps short.
+        // Normalize before choosing the row used for chapter and resume offsets.
+        double boundary = Math.Round(_pixels / _line) * _line;
+        if (Math.Abs(_pixels - boundary) < 1e-8) _pixels = boundary;
         while (_pixels >= _line)
         {
             if (!Advance(ref _block, ref _row)) break;
