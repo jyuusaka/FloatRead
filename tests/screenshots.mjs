@@ -39,7 +39,8 @@ try {
   const destination = process.argv[2] ?? 'docs/images';
   await mkdir(destination, {recursive: true});
   const names = ['reader', 'text', 'settings'];
-  if (process.argv[2]) names.push('welcome', 'idle', 'type', 'keys', 'light', 'light-settings', 'compact', 'chapters');
+  if (process.argv[2]) names.push('welcome', 'idle', 'type', 'keys', 'light', 'light-settings', 'compact', 'chapters',
+    'wheel-16', 'wheel-80', 'wheel-160', 'cloud');
   for (const name of names) {
     const png = await readFile('artifacts/render/' + name + '.png');
     const width = png.readUInt32BE(16), height = png.readUInt32BE(20);

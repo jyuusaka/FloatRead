@@ -43,10 +43,10 @@ internal static class Program
             task.GetAwaiter().GetResult();
             app.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
             var windows = app.Windows.Cast<Window>().ToArray();
-            Require(windows.Length == 3 && windows.All(w =>
+            Require(windows.Length == 4 && windows.All(w =>
                 !w.IsVisible && !w.IsActive && new WindowInteropHelper(w).Handle == 0),
                 "Unexpected window in the rendering process");
-            Console.WriteLine("PASS: isolated startup, only three detached views, no window handles.");
+            Console.WriteLine("PASS: isolated startup, only four detached views, no window handles.");
             return 0;
         }
         catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
@@ -91,6 +91,53 @@ internal static class Program
         return image;
     }
 
+    private static void CheckWheel(ReadingSurface reader, ReaderViewModel vm, FrameworkElement root, string output)
+    {
+        // Drive frames with a deterministic clock. No OS input or desktop presentation.
+        reader.Jump(0);
+        var top = vm.Position;
+        reader.QueueWheel(-120, 3, TimeSpan.Zero);
+        Require(vm.Position == top, "Wheel jumped before the first frame");
+        for (int ms = 16; ms <= 160; ms += 16)
+        {
+            var previous = vm.Position;
+            reader.AdvanceWheel(TimeSpan.FromMilliseconds(ms));
+            Require(vm.Position.Offset > previous.Offset ||
+                vm.Position.Offset == previous.Offset && vm.Position.Pixels > previous.Pixels,
+                $"Expected forward movement at {ms} ms");
+            Draw(root, 528, 384, ms is 16 or 80 or 160 ? Path.Combine(output, $"wheel-{ms}.png") : null);
+        }
+        var end = vm.Position;
+        reader.Jump(0);
+        var glyph = new FormattedText("阅", System.Globalization.CultureInfo.GetCultureInfo("zh-CN"),
+            FlowDirection.LeftToRight, new Typeface(vm.Options.Font), vm.Options.Size, Brushes.Black, 1);
+        reader.Scroll(3 * (Math.Ceiling(glyph.Height) + vm.Options.LineGap));
+        Require(vm.Position == end, "Wheel changed the configured scroll distance");
+
+        reader.QueueWheel(120, 3, TimeSpan.Zero);
+        reader.AdvanceWheel(TimeSpan.FromMilliseconds(80));
+        Require(vm.Position.Offset < end.Offset, "Upward motion did not reverse");
+        reader.Scroll(40);
+        var keyboard = vm.Position;
+        reader.AdvanceWheel(TimeSpan.FromSeconds(1));
+        Require(vm.Position == keyboard, "Wheel continued after keyboard scrolling");
+        reader.QueueWheel(-120, -1, TimeSpan.Zero);
+        reader.AdvanceWheel(TimeSpan.FromMilliseconds(160));
+        var page = vm.Position;
+        reader.Jump(keyboard.Offset);
+        reader.Scroll(keyboard.Pixels + reader.ActualHeight);
+        Require(vm.Position == page, "Page scrolling did not use the viewport height");
+        reader.QueueWheel(-120, 3, TimeSpan.Zero);
+        reader.Jump(0);
+        reader.AdvanceWheel(TimeSpan.FromSeconds(1));
+        Require(vm.Position == top, "Navigation left pending motion");
+        reader.QueueWheel(120, 3, TimeSpan.Zero);
+        reader.AdvanceWheel(TimeSpan.FromMilliseconds(40));
+        reader.AdvanceWheel(TimeSpan.FromMilliseconds(160));
+        Require(vm.Position == top, "Wheel moved past the start of the book");
+        Console.WriteLine("PASS: 10 detached wheel frames, distance, direction, page, keyboard and navigation.");
+    }
+
     private static async Task Check(string output, string data)
     {
         Directory.CreateDirectory(output);
@@ -108,6 +155,7 @@ internal static class Program
         await vm.OpenAsync(sample);
         Require(vm.HasBook, "Failed to load sample");
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        CheckWheel(reader, vm, root, output);
         reader.Scroll(32);
         var idle = Draw(root, 528, 384, Path.Combine(output, "idle.png"));
         Require(!vm.ToolsVisible && !tools.IsHitTestVisible && tools.Opacity == 0, "Idle tools visible");
@@ -174,6 +222,12 @@ internal static class Program
         Require(hit == reader && reader.Focusable, $"Expected a focusable reader under the second cell, found {hit}");
         Require(Alpha(2, height + 3) == 0 && Alpha(crop.Width - 5, 4) == 0,
             "Line gap or end-of-line whitespace intercepted clicks");
+        reader.QueueWheel(-120, 1, TimeSpan.Zero);
+        reader.AdvanceWheel(TimeSpan.FromMilliseconds(40));
+        Draw(root, 528, 384).CopyPixels(bytes, 528 * 4, 0);
+        Require(vm.Position.Pixels > 0 && Alpha(2, 1) > 0 && Alpha(2, height - 1) == 0,
+            "Text-only hit area did not follow the animated frame");
+        reader.Jump(0);
         vm.Options.Tracking = 5;
         reader.Scroll(6);
         Draw(root, 528, 384).CopyPixels(bytes, 528 * 4, 0);
@@ -219,6 +273,9 @@ internal static class Program
         var picker = new BookListWindow("章节目录", vm.Book!.Chapters.Select(c => c.Name).ToArray(), 1);
         var pickerRoot = Detach(picker);
         Draw(pickerRoot, 390, 420, Path.Combine(output, "chapters.png"));
+        var cloud = new CloudWindow(vm);
+        Draw(Detach(cloud), 422, 426, Path.Combine(output, "cloud.png"));
+        Require(vm.Cloud.Address == "" && vm.Cloud.Rows.Length == 0, "Cloud sharing must be opt-in");
         Console.WriteLine("PASS: hover leaves text pixels and position unchanged, tray default, pure mode and themes.");
         var input = (System.Windows.Controls.TextBox)settings.FindName("StepInput");
         var before = vm.Position;

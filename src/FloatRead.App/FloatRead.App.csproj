@@ -11,6 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="Assets\FloatRead.ico" />
+    <InternalsVisibleTo Include="FloatRead.Rendering" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\FloatRead.Core\FloatRead.Core.csproj" />

@@ -16,6 +16,8 @@ public sealed class ReaderViewModel : Observable, IDisposable
     private CancellationTokenSource? _loading;
     private bool _settingsDirty, _bookDirty;
     public Preferences Options { get; }
+    public CloudShelf Cloud { get; }
+    public string BookId { get; private set; } = "";
     public Book? Book { get; private set; }
     public string Title => _loading != null ? "正在打开…" : Book?.Title ?? "浮阅";
     public string Welcome => _loading != null ? "正在整理章节…" : "打开本地书籍";
@@ -47,6 +49,8 @@ public sealed class ReaderViewModel : Observable, IDisposable
     public ReaderViewModel(LocalStore store)
     {
         _store = store;
+        Cloud = new CloudShelf(store.DirectoryPath);
+        Cloud.Paired += TrackLibrary;
         Options = store.LoadOptions();
         ToggleMode = new ActionCommand(() => Options.TextOnly = !Options.TextOnly);
         Options.PropertyChanged += (_, e) =>
@@ -77,6 +81,29 @@ public sealed class ReaderViewModel : Observable, IDisposable
         }
     }
 
+    private async void TrackLibrary()
+    {
+        var recent = Recent();
+        string address = Cloud.Address;
+        if (Book != null) Cloud.Track(Book, BookId, Position, Fraction, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+        foreach (var entry in recent)
+        {
+            if (Cloud.Address != address || _disposed) return;
+            try
+            {
+                if (entry.Path == Book?.Path || !File.Exists(entry.Path)) continue;
+                var id = await Task.Run(() => CloudClient.Identify(entry.Path));
+                if (id.Length == 0 || Cloud.Lookup(id) != null) continue;
+                var book = await Task.Run(() => BookLoader.Load(entry.Path));
+                if (Cloud.Address != address || _disposed) return;
+                Cloud.Track(book, id, entry.Position, entry.Fraction, new DateTimeOffset(entry.LastRead).ToUnixTimeMilliseconds());
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException
+                or ArgumentException or System.Xml.XmlException or FormatException) { /* Skip unavailable local books. */ }
+        }
+    }
+
+    private bool _disposed;
     public async Task OpenAsync(string path)
     {
         _loading?.Cancel();
@@ -86,17 +113,24 @@ public sealed class ReaderViewModel : Observable, IDisposable
         Notify(nameof(Welcome));
         try
         {
-            var (book, layout) = await Task.Run(() =>
+            var (book, layout, id) = await Task.Run(() =>
             {
                 var next = BookLoader.Load(path, request.Token);
-                return (next, new PageLayout(next.Text, request.Token));
+                return (next, new PageLayout(next.Text, request.Token), CloudClient.Identify(next.Path));
             }, request.Token);
             if (request.IsCancellationRequested) return;
             Flush();
             var saved = _store.Restore(book.Path);
+            BookId = id;
+            if (Cloud.Lookup(id) is { } cloud)
+            {
+                saved = new(cloud.AtLength(book.Text.Length), 0);
+                book = book with { Title = cloud.Title };
+            }
             Book = book;
             Position = saved;
             Loaded?.Invoke(layout, saved);
+            Cloud.Track(book, id, Position, Fraction, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
             Notify(nameof(HasBook));
             Notify(nameof(ToolsVisible));
             Notify(nameof(EmptyVisibility));
@@ -117,8 +151,9 @@ public sealed class ReaderViewModel : Observable, IDisposable
         }
     }
 
-    public void Progress(Position position, double fraction)
+    public void Progress(Position position, double fraction, bool userMoved = false)
     {
+        if (userMoved && Book != null) Cloud.Record(BookId, position, Book.Text.Length, fraction >= 1);
         Position = position;
         Fraction = fraction;
         Notify(nameof(Fraction));
@@ -145,14 +180,17 @@ public sealed class ReaderViewModel : Observable, IDisposable
             _bookDirty = false;
             if (_settingsDirty) _store.SaveOptions(Options);
             _settingsDirty = false;
+            Cloud.Flush();
         }
         catch (Exception ex) { Error?.Invoke("保存阅读数据失败。\n" + ex.Message); }
     }
 
     public void Dispose()
     {
+        _disposed = true;
         _loading?.Cancel();
         Flush();
         _store.Dispose();
+        Cloud.Dispose();
     }
 }

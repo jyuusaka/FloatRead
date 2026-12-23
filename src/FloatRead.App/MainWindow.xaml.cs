@@ -12,7 +12,7 @@ public partial class MainWindow : Window
     private WindowsHotkey _hotkey = null!;
     private SettingsWindow? _settings;
     private Window? _picker;
-    private bool _exit;
+    private bool _exit, _sending, _sent;
 
     public MainWindow(ReaderViewModel vm, string? file)
     {
@@ -59,6 +59,7 @@ public partial class MainWindow : Window
             Reader.Focus();
             string? last = file ?? vm.Recent().FirstOrDefault(h => File.Exists(h.Path))?.Path;
             if (last != null) await vm.OpenAsync(last);
+            await vm.Cloud.Refresh();
         };
         Closing += OnClosing;
     }
@@ -88,6 +89,7 @@ public partial class MainWindow : Window
         menu.Items.Add("打开小说", null, (_, _) => { RestoreReader(); OpenFile(this, new()); });
         menu.Items.Add("普通 / 纯文字", null, (_, _) => _vm.ToggleMode.Execute(null));
         menu.Items.Add("阅读设置", null, (_, _) => { RestoreReader(); OpenSettings(this, new()); });
+        menu.Items.Add("云书架", null, (_, _) => { RestoreReader(); OpenCloud(); });
         menu.Items.Add("退出浮阅", null, (_, _) => { _exit = true; Close(); });
         _tray = new Forms.NotifyIcon
         {
@@ -187,12 +189,22 @@ public partial class MainWindow : Window
         _settings.Show();
     }
 
+    internal void OpenCloud()
+    {
+        _picker?.Close();
+        var box = new CloudWindow(_vm) { Owner = this };
+        _picker = box;
+        box.Closed += (_, _) => { _picker = null; if (IsVisible) Reader.Focus(); };
+        box.Show();
+    }
+
     private void RestoreReader()
     {
         Show();
         WindowState = WindowState.Normal;
         Activate();
         Reader.Focus();
+        _ = _vm.Cloud.Refresh();
     }
 
     private void ToggleVisible()
@@ -214,16 +226,29 @@ public partial class MainWindow : Window
         _picker?.Close();
         _settings?.Close();
         _vm.Flush();
+        _ = _vm.Cloud.Refresh();
     }
 
     private void CloseReader(object sender, RoutedEventArgs e) => Close();
 
-    private void OnClosing(object? sender, CancelEventArgs e)
+    private async void OnClosing(object? sender, CancelEventArgs e)
     {
         if (!_exit && _vm.Options.CloseToTray)
         {
             e.Cancel = true;
             HideReader(this, new());
+            return;
+        }
+        if (!_sent && _vm.Cloud.Address.Length > 0)
+        {
+            e.Cancel = true;
+            if (_sending) return;
+            _sending = true;
+            Hide();
+            _vm.Flush();
+            await _vm.Cloud.SendBeforeExit();
+            _sent = true;
+            await Dispatcher.InvokeAsync(Close);
             return;
         }
         _hotkey.Dispose();

@@ -57,3 +57,9 @@ node tests/screenshots.mjs
 - 书签与全文搜索 / Bookmarks and full-text search
 - EPUB 多级目录和更细的章节定位 / Nested EPUB navigation and anchors
 - 超大文件按需解码 / On-demand decoding for very large books
+
+## 安卓和云书架预览版
+
+先通过 PR 合并到 main。在已配置 JDK 17、Android SDK 35 和对应 Build Tools 的 Windows 上运行 `./scripts/package.ps1 -IncludeAndroid` 生成三款 Windows 客户端、自包含服务端 ZIP、签名 APK 和完整 SHA-256 清单。签名密钥存放于当前用户的 `%LOCALAPPDATA%\FloatRead\AndroidSigning`，请妥善备份并沿用同一密钥。设置 `JAVA_HOME` 和 `ANDROID_HOME` 后可用 `-BuildToolsVersion` 指定已安装的目录名。
+
+预览版从合并后的提交创建 GitHub Pre-release 并上传全套文件。CI 对预览版本执行构建和跨端验证，不覆盖带签名的安装包或校验清单。详见[同步验证记录](cloud-verification.md)。

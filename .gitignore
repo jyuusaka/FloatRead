@@ -9,3 +9,16 @@ artifacts/
 *.db*
 *.tmp
 *.log
+
+# Private cloud data and Android signing credentials
+PrivateData/
+*.pfx
+*.p12
+*.pass
+*.jks
+*.keystore
+server.bin
+Data/
+pair.txt
+*.apk
+*.idsig

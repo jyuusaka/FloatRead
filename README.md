@@ -4,7 +4,15 @@
 
 FloatRead is a floating Windows reader for local TXT and DRM-free EPUB books. Tap a letter, number or punctuation key to scroll. Double-click the text for a text-only view. The interface is in Simplified Chinese.
 
-[下载 / Download](https://github.com/jyuusaka/FloatRead/releases/latest) · [更新说明 / Release notes](docs/releases/v1.1.0.md) · [English guide](#english-guide)
+[下载 / Download](https://github.com/jyuusaka/FloatRead/releases/latest) · [English guide](#english-guide)
+
+## 安卓与云书架预览 / Android and cloud preview
+
+[下载预览版 / Preview downloads](https://github.com/jyuusaka/FloatRead/releases/tag/v1.2.0-preview.1) · [更新说明 / Preview notes](docs/releases/v1.2.0-preview.1.md) · [部署与配对 / Setup](docs/cloud.md)
+
+在安卓 9 及以上设备上可本地阅读 TXT 和无加密文字 EPUB。想在电脑和手机之间接着读，可在自己的 Windows x64 服务器上部署云书架。电脑从「云书架」、手机从「同步」配对一次，即可自动同步。配对会上传书籍原件和进度，包括 Windows 最近 100 条记录中仍可用的书、安卓本机书架和后续新增的书。
+
+Read locally on Android 9 or newer. To continue across devices, pair both readers with your own Windows x64 server. Pairing uploads books and progress from the last 100 Windows entries, the Android shelf and subsequent imports. Sync is optional.
 
 ## 界面 / Screenshots
 
@@ -51,7 +59,7 @@ FloatRead is a floating Windows reader for local TXT and DRM-free EPUB books. Ta
 ## 阅读提示
 
 - **纯文字模式**　点击字格内的任意位置即可继续按键阅读，双击可恢复普通模式。行间和行尾的空白允许点击下方窗口。
-- **阅读进度**　浮阅在本机分别保存每本书的进度。移动或重命名文件后，浮阅会将其视为新书。便携版不会自动复制小说文件。
+- **阅读进度**　浮阅在本机分别保存每本书的进度。仅在本地阅读时，移动或重命名文件会被视为新书。云书架按文件内容识别同一本书。
 - **文件格式**　TXT 自动识别 UTF-8、UTF-16 和 GB18030 等编码。EPUB 仅显示正文，不显示图片或原书版式，不支持加密书籍。
 
 ## English guide
@@ -80,7 +88,7 @@ Open settings at the bottom left. **外观** switches between dark and light the
 
 Click the text before using the keyboard to scroll. Modified keys and typing in settings or other apps do not scroll the book. In text-only mode, click anywhere within a character’s bounds. Clicks between lines or past the end of a line reach the window underneath.
 
-FloatRead saves progress locally for each file and reopens your last available book on startup. Moving or renaming a file makes it a new book. The portable version does not copy book files. EPUB support is limited to unencrypted text without images or original formatting.
+FloatRead saves progress locally for each file and reopens your last available book on startup. Local history uses file paths. The optional cloud shelf recognizes identical files even after renaming. EPUB support is limited to unencrypted text without images or original formatting.
 
 Closing the window hides it in the system tray by default. To quit, right-click the tray icon and select **退出浮阅**.
 

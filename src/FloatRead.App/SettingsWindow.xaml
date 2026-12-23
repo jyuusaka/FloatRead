@@ -59,6 +59,7 @@
         <TextBlock Text="阅读设置" DockPanel.Dock="Top" Height="53" Padding="10,16,0,0" FontWeight="SemiBold" FontSize="14"/>
         <Button DockPanel.Dock="Bottom" Content="恢复默认设置" Foreground="{DynamicResource Secondary}" Padding="9,6"
                 HorizontalAlignment="Left" Click="Reset"/>
+        <Button DockPanel.Dock="Bottom" Content="云书架" HorizontalAlignment="Left" Click="OpenCloud" Padding="9,7"/>
         <StackPanel IsItemsHost="True" KeyboardNavigation.TabNavigation="Once"/>
        </DockPanel>
        <Border Grid.Column="1" Background="{DynamicResource Surface}" CornerRadius="8" Margin="0,5,5,5">

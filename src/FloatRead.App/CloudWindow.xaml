@@ -1,0 +1,26 @@
+<Window x:Class="FloatRead.App.CloudWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="云书架" Width="438" Height="466"
+ MinWidth="388" MinHeight="370" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+ Foreground="{DynamicResource Label}" Background="{DynamicResource Surface}" FontFamily="Microsoft YaHei UI">
+ <DockPanel Margin="20,16">
+  <StackPanel DockPanel.Dock="Top">
+   <DockPanel>
+    <Button x:Name="Link" Content="配对" DockPanel.Dock="Right" Click="Pair"/>
+    <TextBlock Text="云书架" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
+   </DockPanel>
+   <PasswordBox x:Name="Code" Background="{DynamicResource Field}" Foreground="{DynamicResource Label}"
+     BorderBrush="{DynamicResource Outline}" CaretBrush="{DynamicResource Label}" Padding="8" Margin="0,10,0,0"
+     ToolTip="粘贴服务器生成的配对码" MaxLength="240"/>
+   <TextBlock x:Name="Info" Foreground="{DynamicResource Secondary}" TextWrapping="Wrap" Margin="0,10,0,14"/>
+  </StackPanel>
+  <StackPanel DockPanel.Dock="Bottom">
+   <TextBlock Text="之后打开的书和阅读进度也会自动同步。" TextWrapping="Wrap" FontSize="12" Margin="0,10" Foreground="{DynamicResource Secondary}"/>
+   <DockPanel LastChildFill="False">
+    <Button x:Name="Read" Content="阅读" DockPanel.Dock="Right" Click="OpenBook" Style="{StaticResource Primary}"/>
+    <Button x:Name="Refresh" Content="刷新" DockPanel.Dock="Right" Click="Sync"/>
+   </DockPanel>
+  </StackPanel>
+  <ListBox x:Name="Books" Background="{DynamicResource Sidebar}" BorderThickness="0" Padding="5"
+           Foreground="{DynamicResource Label}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+ </DockPanel>
+</Window>

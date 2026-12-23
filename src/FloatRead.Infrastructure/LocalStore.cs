@@ -7,6 +7,7 @@ namespace FloatRead.Infrastructure;
 public sealed class LocalStore : IDisposable
 {
     private readonly string _settings;
+    public string DirectoryPath => Path.GetDirectoryName(_settings)!;
     private readonly SqliteConnection _db;
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 

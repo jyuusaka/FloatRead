@@ -106,4 +106,6 @@ public partial class SettingsWindow : Window
     }
 
     private void Done(object sender, RoutedEventArgs e) => Close();
+
+    private void OpenCloud(object sender, RoutedEventArgs e) => (Owner as MainWindow)?.OpenCloud();
 }
